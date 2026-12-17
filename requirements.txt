@@ -1,0 +1,5 @@
+dwave-ocean-sdk>=8.0.0
+ortools>=9.10
+numpy
+pandas
+matplotlib
