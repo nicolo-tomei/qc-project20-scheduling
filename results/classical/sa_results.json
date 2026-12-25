@@ -10,7 +10,11 @@
     "pct_optimal": 5.0,
     "best_obj": -13.0,
     "exact_objective": -13.0,
-    "gap": 0.0
+    "gap": 0.0,
+    "pct_viol_ass": 31.0,
+    "pct_viol_util": 14.5,
+    "pct_viol_rep": 6.0,
+    "min_energy_feasible": false
   },
   {
     "id": "P20-01",
@@ -23,7 +27,11 @@
     "pct_optimal": 1.5,
     "best_obj": -16.0,
     "exact_objective": -16.0,
-    "gap": 0.0
+    "gap": 0.0,
+    "pct_viol_ass": 34.5,
+    "pct_viol_util": 6.0,
+    "pct_viol_rep": 4.0,
+    "min_energy_feasible": true
   },
   {
     "id": "P20-02",
@@ -36,7 +44,11 @@
     "pct_optimal": 1.0,
     "best_obj": -17.0,
     "exact_objective": -17.0,
-    "gap": 0.0
+    "gap": 0.0,
+    "pct_viol_ass": 33.0,
+    "pct_viol_util": 3.0,
+    "pct_viol_rep": 3.0,
+    "min_energy_feasible": true
   },
   {
     "id": "P20-03",
@@ -49,7 +61,11 @@
     "pct_optimal": 5.5,
     "best_obj": -12.0,
     "exact_objective": -12.0,
-    "gap": 0.0
+    "gap": 0.0,
+    "pct_viol_ass": 13.5,
+    "pct_viol_util": 4.5,
+    "pct_viol_rep": 5.5,
+    "min_energy_feasible": true
   },
   {
     "id": "P20-04",
@@ -62,7 +78,11 @@
     "pct_optimal": 0.5,
     "best_obj": -25.0,
     "exact_objective": -25.0,
-    "gap": 0.0
+    "gap": 0.0,
+    "pct_viol_ass": 53.0,
+    "pct_viol_util": 8.5,
+    "pct_viol_rep": 2.5,
+    "min_energy_feasible": true
   },
   {
     "id": "P20-05",
@@ -75,7 +95,11 @@
     "pct_optimal": 2.5,
     "best_obj": -32.0,
     "exact_objective": -32.0,
-    "gap": 0.0
+    "gap": 0.0,
+    "pct_viol_ass": 21.0,
+    "pct_viol_util": 6.5,
+    "pct_viol_rep": 2.5,
+    "min_energy_feasible": true
   },
   {
     "id": "P20-06",
@@ -88,7 +112,11 @@
     "pct_optimal": 1.5,
     "best_obj": -34.0,
     "exact_objective": -34.0,
-    "gap": 0.0
+    "gap": 0.0,
+    "pct_viol_ass": 72.5,
+    "pct_viol_util": 12.5,
+    "pct_viol_rep": 1.0,
+    "min_energy_feasible": true
   },
   {
     "id": "P20-07",
@@ -101,7 +129,11 @@
     "pct_optimal": 1.5,
     "best_obj": -17.0,
     "exact_objective": -17.0,
-    "gap": 0.0
+    "gap": 0.0,
+    "pct_viol_ass": 53.0,
+    "pct_viol_util": 20.0,
+    "pct_viol_rep": 2.5,
+    "min_energy_feasible": true
   },
   {
     "id": "P20-08",
@@ -114,7 +146,11 @@
     "pct_optimal": 1.0,
     "best_obj": -42.0,
     "exact_objective": -42.0,
-    "gap": 0.0
+    "gap": 0.0,
+    "pct_viol_ass": 14.0,
+    "pct_viol_util": 6.0,
+    "pct_viol_rep": 0.5,
+    "min_energy_feasible": true
   },
   {
     "id": "P20-09",
@@ -127,7 +163,11 @@
     "pct_optimal": 0.0,
     "best_obj": -41.0,
     "exact_objective": -44.0,
-    "gap": 3.0
+    "gap": 3.0,
+    "pct_viol_ass": 44.5,
+    "pct_viol_util": 13.5,
+    "pct_viol_rep": 4.0,
+    "min_energy_feasible": true
   },
   {
     "id": "P20-10",
@@ -140,7 +180,11 @@
     "pct_optimal": 5.0,
     "best_obj": -29.0,
     "exact_objective": -29.0,
-    "gap": 0.0
+    "gap": 0.0,
+    "pct_viol_ass": 11.0,
+    "pct_viol_util": 1.5,
+    "pct_viol_rep": 3.5,
+    "min_energy_feasible": true
   },
   {
     "id": "P20-11",
@@ -153,7 +197,11 @@
     "pct_optimal": 0.0,
     "best_obj": -33.0,
     "exact_objective": -36.0,
-    "gap": 3.0
+    "gap": 3.0,
+    "pct_viol_ass": 19.5,
+    "pct_viol_util": 6.5,
+    "pct_viol_rep": 0.5,
+    "min_energy_feasible": true
   },
   {
     "id": "P20-12",
@@ -166,7 +214,11 @@
     "pct_optimal": 0.0,
     "best_obj": -25.0,
     "exact_objective": -28.0,
-    "gap": 3.0
+    "gap": 3.0,
+    "pct_viol_ass": 44.0,
+    "pct_viol_util": 14.0,
+    "pct_viol_rep": 2.5,
+    "min_energy_feasible": true
   },
   {
     "id": "P20-13",
@@ -179,7 +231,11 @@
     "pct_optimal": 0.0,
     "best_obj": -26.0,
     "exact_objective": -28.0,
-    "gap": 2.0
+    "gap": 2.0,
+    "pct_viol_ass": 62.5,
+    "pct_viol_util": 31.5,
+    "pct_viol_rep": 5.5,
+    "min_energy_feasible": false
   },
   {
     "id": "P20-14",
@@ -192,7 +248,11 @@
     "pct_optimal": 0.0,
     "best_obj": -36.0,
     "exact_objective": -38.0,
-    "gap": 2.0
+    "gap": 2.0,
+    "pct_viol_ass": 28.5,
+    "pct_viol_util": 1.5,
+    "pct_viol_rep": 0.0,
+    "min_energy_feasible": true
   },
   {
     "id": "P20-15",
@@ -205,7 +265,11 @@
     "pct_optimal": 0.0,
     "best_obj": -40.0,
     "exact_objective": -44.0,
-    "gap": 4.0
+    "gap": 4.0,
+    "pct_viol_ass": 34.5,
+    "pct_viol_util": 2.5,
+    "pct_viol_rep": 2.0,
+    "min_energy_feasible": true
   },
   {
     "id": "P20-16",
@@ -218,7 +282,11 @@
     "pct_optimal": 0.0,
     "best_obj": -42.0,
     "exact_objective": -45.0,
-    "gap": 3.0
+    "gap": 3.0,
+    "pct_viol_ass": 78.0,
+    "pct_viol_util": 18.0,
+    "pct_viol_rep": 4.0,
+    "min_energy_feasible": true
   },
   {
     "id": "P20-17",
@@ -231,7 +299,11 @@
     "pct_optimal": 0.0,
     "best_obj": -47.0,
     "exact_objective": -53.0,
-    "gap": 6.0
+    "gap": 6.0,
+    "pct_viol_ass": 45.5,
+    "pct_viol_util": 11.0,
+    "pct_viol_rep": 2.0,
+    "min_energy_feasible": true
   },
   {
     "id": "P20-18",
@@ -244,7 +316,11 @@
     "pct_optimal": 0.0,
     "best_obj": -63.0,
     "exact_objective": -65.0,
-    "gap": 2.0
+    "gap": 2.0,
+    "pct_viol_ass": 31.5,
+    "pct_viol_util": 11.0,
+    "pct_viol_rep": 0.0,
+    "min_energy_feasible": true
   },
   {
     "id": "P20-19",
@@ -257,6 +333,10 @@
     "pct_optimal": 0.0,
     "best_obj": -44.0,
     "exact_objective": -46.0,
-    "gap": 2.0
+    "gap": 2.0,
+    "pct_viol_ass": 33.0,
+    "pct_viol_util": 6.0,
+    "pct_viol_rep": 0.0,
+    "min_energy_feasible": true
   }
 ]

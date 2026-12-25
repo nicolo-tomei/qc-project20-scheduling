@@ -83,14 +83,25 @@ def solve_exact(instance: dict, time_limit: float = 30.0) -> dict:
         "assignment": ass,
     }
 
-def test_bqm_sa(instance: dict, exact_objective: float, num_reads: int = 200, seed: int = 42) -> dict:
+def test_bqm_sa(
+    instance: dict,
+    exact_objective: float,
+    num_reads: int = 200,
+    seed: int = 42,
+    scale_ass: float = 0.8,
+    scale_util: float = 0.4,
+    scale_rep: float = 0.8,
+    direct_replica_penalty: bool = False,
+) -> dict:
     """
     Esegue il Simulated Annealing per simulare in locale l'esecuzione sulla QPU di D-Wave
     """
-
     # Calcolo penalità e costruzione modello BQM
-    lam_ass, lam_util, lam_rep = suggest_penalties(instance)
-    bqm, meta = build_bqm(instance, lam_ass, lam_util, lam_rep)
+    # lam_ass, lam_util, lam_rep = suggest_penalties(instance)        # prende valori di default dal file bqm_builder
+    # bqm, meta = build_bqm(instance, lam_ass, lam_util, lam_rep)
+
+    lam_ass, lam_util, lam_rep = suggest_penalties(instance, scale_ass, scale_util, scale_rep)
+    bqm, meta = build_bqm(instance, lam_ass, lam_util, lam_rep, direct_replica_penalty)
 
     # Esecuzione Simulated Annealing
     sampler = SimulatedAnnealingSampler()
@@ -100,9 +111,29 @@ def test_bqm_sa(instance: dict, exact_objective: float, num_reads: int = 200, se
     n_optimal = 0
     best_obj = None
 
+    n_viol_ass = 0
+    n_viol_util = 0
+    n_viol_rep = 0
+    min_energy = None
+    min_energy_feasible = False
+
     # Valutazione delle soluzioni
     for sample, energy, occ in sampleset.data(["sample", "energy", "num_occurrences"]):
         check = evaluate_sample(instance, sample)
+
+        # Verifica se la soluzione con energia BQM più bassa rispetta tutti i vincoli
+        if min_energy is None or energy < min_energy:
+            min_energy = energy
+            min_energy_feasible = check["feasible"]
+
+        # Conta quante letture (occ) violano ciascun tipo di vincolo
+        viols = check["violations"]
+        if viols["assignment"] > 0:
+            n_viol_ass += occ
+        if viols["utilization"] > 0:
+            n_viol_util += occ
+        if viols["replica"] > 0:
+            n_viol_rep += occ
 
         if check["feasible"]: 
             n_feasible += occ
@@ -129,8 +160,15 @@ def test_bqm_sa(instance: dict, exact_objective: float, num_reads: int = 200, se
         "best_obj": best_obj,
         "exact_objective": exact_objective,
         "gap": gap,
+        "pct_viol_ass": 100.0 * n_viol_ass / num_reads,
+        "pct_viol_util": 100.0 * n_viol_util / num_reads,
+        "pct_viol_rep": 100.0 * n_viol_rep / num_reads,
+        "min_energy_feasible": min_energy_feasible,
     }
 
+def tuning_sa():
+    # TODO
+    return 
 
 if __name__ == "__main__":
     # Percorsi costruiti rispetto alla radice della repo
@@ -186,8 +224,8 @@ if __name__ == "__main__":
 
     # --- Priorità 2: pre-test locale del BQM con Simulated Annealing ---
     print("\nPre-test BQM (Simulated Annealing, 200 reads)")
-    print(f"{'ID':<8} {'Blk':>3} {'Vars':>4} {'Feas%':>7} {'Opt%':>7} {'Best':>7} {'f*':>7} {'Gap':>6}  Lambdas (a,u,r)")
-    print("-" * 78)
+    print(f"{'ID':<8} {'Blk':>3} {'Feas%':>7} {'Opt%':>7} {'Gap':>6} | {'V_a%':>6} {'V_u%':>6} {'V_r%':>6} {'MinE_OK':>7}")
+    print("-" * 68)
 
     sa_results = []
     for inst, res in zip(instances, results):
@@ -202,9 +240,11 @@ if __name__ == "__main__":
         lams = f"({sa_res['lam_ass']}, {sa_res['lam_util']}, {sa_res['lam_rep']})"
 
         print(
-            f"{sa_res['id']:<8} {sa_res['blocco']:>3} {sa_res['n_total_vars']:>4} "
+            f"{sa_res['id']:<8} {sa_res['blocco']:>3} "
             f"{sa_res['pct_feasible']:>6.1f}% {sa_res['pct_optimal']:>6.1f}% "
-            f"{best_str:>7} {sa_res['exact_objective']:>7.1f} {gap_str:>6}  {lams}"
+            f"{gap_str:>6} | {sa_res['pct_viol_ass']:>5.1f}% "
+            f"{sa_res['pct_viol_util']:>5.1f}% {sa_res['pct_viol_rep']:>5.1f}% "
+            f"{str(sa_res['min_energy_feasible']):>7}"
         )
 
     sa_output_path = root_dir / "results" / "classical" / "sa_results.json"
