@@ -1,0 +1,122 @@
+[
+  {
+    "scale_ass": 1.0,
+    "scale_util": 0.5,
+    "scale_rep": 1.2,
+    "direct_replica_penalty": true,
+    "avg_feas": 58.325,
+    "avg_opt": 1.2,
+    "avg_gap": 2.35,
+    "min_e_ok": 20
+  },
+  {
+    "scale_ass": 1.0,
+    "scale_util": 0.6,
+    "scale_rep": 1.2,
+    "direct_replica_penalty": true,
+    "avg_feas": 48.95,
+    "avg_opt": 0.55,
+    "avg_gap": 3.1,
+    "min_e_ok": 20
+  },
+  {
+    "scale_ass": 1.0,
+    "scale_util": 0.8,
+    "scale_rep": 1.2,
+    "direct_replica_penalty": true,
+    "avg_feas": 32.925,
+    "avg_opt": 0.45,
+    "avg_gap": 4.65,
+    "min_e_ok": 20
+  },
+  {
+    "scale_ass": 1.2,
+    "scale_util": 0.5,
+    "scale_rep": 1.2,
+    "direct_replica_penalty": true,
+    "avg_feas": 64.5,
+    "avg_opt": 0.875,
+    "avg_gap": 2.0,
+    "min_e_ok": 19
+  },
+  {
+    "scale_ass": 1.2,
+    "scale_util": 0.6,
+    "scale_rep": 1.2,
+    "direct_replica_penalty": true,
+    "avg_feas": 56.325,
+    "avg_opt": 0.675,
+    "avg_gap": 3.0,
+    "min_e_ok": 20
+  },
+  {
+    "scale_ass": 1.2,
+    "scale_util": 0.8,
+    "scale_rep": 1.2,
+    "direct_replica_penalty": true,
+    "avg_feas": 41.05,
+    "avg_opt": 0.5,
+    "avg_gap": 3.35,
+    "min_e_ok": 20
+  },
+  {
+    "scale_ass": 1.6,
+    "scale_util": 0.5,
+    "scale_rep": 1.2,
+    "direct_replica_penalty": true,
+    "avg_feas": 72.325,
+    "avg_opt": 0.675,
+    "avg_gap": 3.2,
+    "min_e_ok": 20
+  },
+  {
+    "scale_ass": 1.6,
+    "scale_util": 0.6,
+    "scale_rep": 1.2,
+    "direct_replica_penalty": true,
+    "avg_feas": 67.55,
+    "avg_opt": 0.925,
+    "avg_gap": 2.55,
+    "min_e_ok": 20
+  },
+  {
+    "scale_ass": 1.6,
+    "scale_util": 0.8,
+    "scale_rep": 1.2,
+    "direct_replica_penalty": true,
+    "avg_feas": 56.275,
+    "avg_opt": 0.475,
+    "avg_gap": 4.2,
+    "min_e_ok": 20
+  },
+  {
+    "scale_ass": 2.0,
+    "scale_util": 0.5,
+    "scale_rep": 1.2,
+    "direct_replica_penalty": true,
+    "avg_feas": 73.925,
+    "avg_opt": 0.675,
+    "avg_gap": 3.1,
+    "min_e_ok": 19
+  },
+  {
+    "scale_ass": 2.0,
+    "scale_util": 0.6,
+    "scale_rep": 1.2,
+    "direct_replica_penalty": true,
+    "avg_feas": 70.775,
+    "avg_opt": 0.6,
+    "avg_gap": 3.0,
+    "min_e_ok": 20
+  },
+  {
+    "scale_ass": 2.0,
+    "scale_util": 0.8,
+    "scale_rep": 1.2,
+    "direct_replica_penalty": true,
+    "avg_feas": 63.65,
+    "avg_opt": 0.3,
+    "avg_gap": 4.3,
+    "min_e_ok": 20
+  }
+]

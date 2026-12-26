@@ -26,12 +26,12 @@ def compute_instance_stats(instance: dict) -> dict:
         "total_w": total_w,
     }
 
-
+# Penalità aggiornate e testate tramite SA e tuning, vedere file classical solver
 def suggest_penalties(
     instance: dict,
-    scale_ass: float = 0.8,
-    scale_util: float = 0.4,
-    scale_rep: float = 0.8,
+    scale_ass: float = 1.0,     # prima 0.8
+    scale_util: float = 0.5,    # prima 0.4
+    scale_rep: float = 1.2,     # prima 0.8
 ) -> tuple[float, float, float]:
     """
     Stima iniziale di (lam_ass, lam_util, lam_rep) proporzionale al grado pesato massimo.

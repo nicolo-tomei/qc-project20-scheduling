@@ -2,6 +2,7 @@ import ortools.sat.python.cp_model as cp
 from dwave.samplers import SimulatedAnnealingSampler
 import json
 from pathlib import Path
+from itertools import product
 
 from validator import evaluate_sample
 from bqm_builder import suggest_penalties, build_bqm
@@ -86,12 +87,12 @@ def solve_exact(instance: dict, time_limit: float = 30.0) -> dict:
 def test_bqm_sa(
     instance: dict,
     exact_objective: float,
-    num_reads: int = 200,
+    num_reads: int = 1000,
     seed: int = 42,
-    scale_ass: float = 0.8,
-    scale_util: float = 0.4,
-    scale_rep: float = 0.8,
-    direct_replica_penalty: bool = False,
+    scale_ass: float = 1.0,
+    scale_util: float = 0.5,
+    scale_rep: float = 1.2,
+    direct_replica_penalty: bool = True,
 ) -> dict:
     """
     Esegue il Simulated Annealing per simulare in locale l'esecuzione sulla QPU di D-Wave
@@ -105,7 +106,7 @@ def test_bqm_sa(
 
     # Esecuzione Simulated Annealing
     sampler = SimulatedAnnealingSampler()
-    sampleset = sampler.sample(bqm, num_reads=num_reads, seed=seed)
+    sampleset = sampler.sample(bqm, num_reads=num_reads, num_sweeps=3000, seed=seed)
     
     n_feasible = 0
     n_optimal = 0
@@ -166,9 +167,77 @@ def test_bqm_sa(
         "min_energy_feasible": min_energy_feasible,
     }
 
-def tuning_sa():
-    # TODO
-    return 
+def tuning_sa(num_reads: int = 200, seeds=None):
+
+    if seeds is None:
+        seeds = [1, 7, 42, 99, 123]
+
+    # Percorsi costruiti rispetto alla radice della repo
+    root_dir = Path(__file__).resolve().parent.parent
+    data_path = root_dir / "data" / "P20_scheduling_real_time_su_multicore.json"
+    ortools_path = root_dir / "results" / "classical" / "ortools_results.json"
+
+    # Caricamento delle 20 istanze
+    with open(data_path, "r", encoding="utf-8") as f:
+        dataset = json.load(f)
+    instances = dataset["istanze"]
+
+    with open(ortools_path, "r", encoding="utf-8") as f:
+        results = json.load(f)
+
+    candidates = [
+        (1.0, 0.5, 1.2, True),      # Migliore combinazione trovata
+        (1.6, 0.6, 1.2, True),
+        (0.8, 0.3, 0.8, True),
+    ]
+
+    tuning_results = []
+    n = len(results)
+
+    for s_ass, s_util, s_rep, direct_rep in candidates:
+        runs = []
+        for seed in seeds:
+            for i in range(n):
+                sa = test_bqm_sa(instances[i], 
+                                    exact_objective=results[i]["objective"],
+                                    num_reads=num_reads,
+                                    seed=seed,
+                                    scale_ass=s_ass,
+                                    scale_util=s_util,
+                                    scale_rep=s_rep,
+                                    direct_replica_penalty=direct_rep)
+                runs.append(sa)   
+
+        gaps = [r["gap"] for r in runs if r["gap"] is not None]
+        avg_gap = sum(gaps) / len(gaps) if gaps else None
+
+        row = {
+            "scale_ass": s_ass,
+            "scale_util": s_util,
+            "scale_rep": s_rep,
+            "direct_replica_penalty": direct_rep,
+            "avg_feas": sum(r["pct_feasible"] for r in runs) / len(runs),
+            "avg_opt": sum(r["pct_optimal"] for r in runs) / len(runs),
+            "avg_gap": avg_gap,
+            "min_e_ok": sum(r["min_energy_feasible"] for r in runs),
+        }
+        tuning_results.append(row)
+
+        gap_str = "-" if avg_gap is None else f"{avg_gap:.2f}"
+        print(
+            f"ass={s_ass} util={s_util} rep={s_rep} dir={direct_rep} -> "
+            f"Feas={row['avg_feas']:.1f}% Opt={row['avg_opt']:.1f}% "
+            f"Gap={gap_str} MinE={row['min_e_ok']}/{len(runs)}"
+        )
+
+    out_path = root_dir / "results" / "classical" / "sa_finalists_results.json"
+    with open(out_path, "w", encoding="utf-8") as f:
+        json.dump(tuning_results, f, indent=2)
+
+    return tuning_results
+
+# if __name__ == "__main__":
+#     tuning_sa()
 
 if __name__ == "__main__":
     # Percorsi costruiti rispetto alla radice della repo
@@ -232,7 +301,7 @@ if __name__ == "__main__":
         if res["objective"] is None:
             continue
 
-        sa_res = test_bqm_sa(inst, exact_objective=res["objective"], num_reads=200, seed=42)
+        sa_res = test_bqm_sa(inst, exact_objective=res["objective"], num_reads=1000, seed=42)
         sa_results.append(sa_res)
 
         best_str = "-" if sa_res["best_obj"] is None else f"{sa_res['best_obj']:.1f}"
