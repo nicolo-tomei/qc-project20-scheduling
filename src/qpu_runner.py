@@ -31,6 +31,14 @@ def load_instances(path: str = "data/P20_scheduling_real_time_su_multicore.json"
     return {inst["id"]: inst for inst in data["istanze"]}
 
 
+def load_ortools_optima(path: str = "results/classical/ortools_results.json") -> dict:
+    """Carica gli ottimi esatti OR-Tools (se presenti) per calcolare optimal_pct."""
+    if not os.path.exists(path):
+        return {}
+    with open(path, "r", encoding="utf-8") as f:
+        return {r["id"]: float(r["objective"]) for r in json.load(f)}
+
+
 def load_embedding(instance_id: str, solver_name: str, direct_replica: bool = False) -> dict:
     """Carica l'embedding offline salvato in results/embeddings/."""
     mode_tag = "direct" if direct_replica else "std"
@@ -44,7 +52,7 @@ def load_embedding(instance_id: str, solver_name: str, direct_replica: bool = Fa
 
 
 def format_num(x: float) -> str:
-    """Formatta numeri per le label (es. 4.0 -> '4', 1.414 -> '1.414')."""
+    """Formatta numeri per le label."""
     return f"{x:g}"
 
 
@@ -73,7 +81,11 @@ def build_run_label(
     return "_".join(parts)
 
 
-def summarize_sampleset(instance: dict, sampleset) -> dict:
+def summarize_sampleset(
+    instance: dict,
+    sampleset,
+    exact_obj: float | None = None,
+) -> dict:
     """Calcola metriche QPU pesate su num_occurrences (+ validazione se disponibile)."""
     records = sampleset.record
     total_reads = int(np.sum(records.num_occurrences))
@@ -102,15 +114,31 @@ def summarize_sampleset(instance: dict, sampleset) -> dict:
 
     if HAS_VALIDATOR:
         feasible_reads = 0
+        optimal_reads = 0
+        viol_ass_reads = 0
+        viol_util_reads = 0
+        viol_rep_reads = 0
         best_feas_obj = None
         best_feas_bus = None
         best_feas_energy = None
 
         for sample, energy, num_occ in sampleset.data(["sample", "energy", "num_occurrences"]):
             res = evaluate_sample(instance, {k: int(v) for k, v in sample.items()})
+            viols = res["violations"]
+            occ = int(num_occ)
+
+            if viols["assignment"] > 0:
+                viol_ass_reads += occ
+            if viols["utilization"] > 0:
+                viol_util_reads += occ
+            if viols["replica"] > 0:
+                viol_rep_reads += occ
+
             if res["feasible"]:
-                feasible_reads += int(num_occ)
+                feasible_reads += occ
                 obj = float(res["objective"])
+                if exact_obj is not None and abs(obj - exact_obj) <= 1e-6:
+                    optimal_reads += occ
                 if best_feas_obj is None or obj < best_feas_obj:
                     best_feas_obj = obj
                     best_feas_bus = float(res["bus_cost"])
@@ -119,9 +147,14 @@ def summarize_sampleset(instance: dict, sampleset) -> dict:
         summary.update({
             "feasible_reads": feasible_reads,
             "feasible_pct": round(100.0 * feasible_reads / total_reads, 2),
+            "optimal_reads": optimal_reads if exact_obj is not None else None,
+            "optimal_pct": round(100.0 * optimal_reads / total_reads, 2) if exact_obj is not None else None,
             "best_feasible_objective": best_feas_obj,
             "best_feasible_bus_cost": best_feas_bus,
             "best_feasible_bqm_energy": best_feas_energy,
+            "pct_viol_ass": round(100.0 * viol_ass_reads / total_reads, 2),
+            "pct_viol_util": round(100.0 * viol_util_reads / total_reads, 2),
+            "pct_viol_rep": round(100.0 * viol_rep_reads / total_reads, 2),
         })
 
     return summary
@@ -138,6 +171,7 @@ def run_instance_on_qpu(
     direct_replica: bool,
     tag: str,
     out_dir: str,
+    exact_obj: float | None = None,
 ):
     """Costruisce il BQM, fissa l'embedding salvato, lancia la QPU e salva tutto su JSON."""
     inst_id = instance["id"]
@@ -184,7 +218,7 @@ def run_instance_on_qpu(
     )
     sampleset.resolve()
 
-    summary = summarize_sampleset(instance, sampleset)
+    summary = summarize_sampleset(instance, sampleset, exact_obj=exact_obj)
 
     payload = {
         "timestamp_utc": datetime.now(timezone.utc).isoformat(),
@@ -230,8 +264,11 @@ def print_run_report(payload: dict, out_path: str) -> None:
     print(f"  Chain breaks avg: {s['mean_chain_break_frac']*100:.2f}% | "
           f"Letture senza rotture: {s['zero_chain_break_pct']:.1f}%")
     if HAS_VALIDATOR:
+        opt_str = f"{s['optimal_pct']:.1f}% ({s['optimal_reads']}/{s['total_reads']})" if s["optimal_pct"] is not None else "N/A"
         print(f"  Ammissibili     : {s['feasible_pct']:.1f}% ({s['feasible_reads']}/{s['total_reads']}) | "
               f"Best obj: {s['best_feasible_objective']} (bus: {s['best_feasible_bus_cost']})")
+        print(f"  Ottime / Viol%  : opt={opt_str} | "
+              f"viol A={s['pct_viol_ass']:.1f}% U={s['pct_viol_util']:.1f}% R={s['pct_viol_rep']:.1f}%")
     else:
         print("  [Nota] validator.py non ancora presente.")
     print(f"  Salvato in      : {out_path}")
@@ -256,6 +293,8 @@ def main():
     args = parser.parse_args()
 
     instances_map = load_instances()
+    ortools_optima = load_ortools_optima()
+
     if args.out_dir:
         out_dir = args.out_dir
     else:
@@ -284,6 +323,7 @@ def main():
                 direct_replica=args.direct_replica,
                 tag=args.tag,
                 out_dir=out_dir,
+                exact_obj=ortools_optima.get(inst_id),
             )
             total_qpu_us += payload["summary"]["qpu_access_time_us"] or 0
             print_run_report(payload, out_path)
