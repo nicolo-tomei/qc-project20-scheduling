@@ -44,6 +44,18 @@ def suggest_penalties(
     lam_rep = max(round(base * scale_rep, 2), float(stats["max_w"] + 1))
     return lam_ass, lam_util, lam_rep
 
+def suggest_penalties_qpu(
+    instance: dict,
+    scale_util: float = 0.30,
+) -> tuple[float, float, float]:
+    """Moltiplicatori bilanciati per QPU (pareggia scala assignment/utilization)."""
+    stats = compute_instance_stats(instance)
+    base = max(stats["max_deg"], 1)
+    lam_util = round(max(scale_util * base, stats["max_w"] + 0.5), 2)
+    lam_ass = round(instance["U_max"] * lam_util, 2)
+    lam_rep = round(0.6 * lam_ass, 2)
+    return lam_ass, lam_util, lam_rep
+
 
 def build_bqm(
     instance: dict,
