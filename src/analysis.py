@@ -24,7 +24,7 @@ def analyze_sa(root_dir: Path) -> pd.DataFrame:
     riepilogo = df_sa.groupby("blocco")[colonne_sa].agg(["mean", "std"]).round(2)
 
     print("=== Risultati SA per blocco ===")
-    print(riepilogo)
+    print(riepilogo.to_string())
 
     return riepilogo
 
@@ -77,7 +77,7 @@ def plot_sa(root_dir: Path, riepilogo: pd.DataFrame):
 
 def analyze_embeddings(root_dir: Path) -> pd.DataFrame:
     """Carica _summary.json e stampa le statistiche di embedding per blocco."""
-    embed_path = root_dir / "results" / "embeddings" / "Advantage2_system1_std" / "_summary.json"
+    embed_path = root_dir / "results" / "embeddings" / "Advantage2_system1_direct" / "_summary.json"
 
     with open(embed_path, "r", encoding="utf-8") as f:
         df_embed = pd.DataFrame(json.load(f))
@@ -103,7 +103,7 @@ def analyze_embeddings(root_dir: Path) -> pd.DataFrame:
     )
 
     print("\n=== Risultati Embedding per blocco ===")
-    print(riepilogo)
+    print(riepilogo.to_string())
 
     return riepilogo
 
@@ -167,7 +167,7 @@ def plot_embeddings(root_dir: Path, riepilogo: pd.DataFrame):
         ax.grid(axis="y", alpha=0.3)
 
     plt.tight_layout()
-    out_path = root_dir / "results" / "embeddings" / "Advantage2_system1_std" / "embeddings_plot.png"
+    out_path = root_dir / "results" / "embeddings" / "Advantage2_system1_direct" / "embeddings_plot.png"
     plt.savefig(out_path, dpi=150)
     # plt.show()
 
@@ -187,7 +187,7 @@ def analyze_ortools(root_dir: Path) -> pd.DataFrame:
     riepilogo = df_or.groupby("blocco")[colonne_or].agg(["mean", "std"]).round(4)
 
     print("\n=== Risultati OR-Tools (baseline esatta) per blocco ===")
-    print(riepilogo)
+    print(riepilogo.to_string())
 
     return riepilogo
 
@@ -308,7 +308,7 @@ def analyze_qpu(root_dir: Path) -> pd.DataFrame | None:
     riepilogo = df_qpu.groupby("blocco")[colonne_valide].agg(["mean", "std"]).round(4)
 
     print("\n=== Risultati QPU per blocco ===")
-    print(riepilogo)
+    print(riepilogo.to_string())
 
     # Segnala eventuali istanze senza soluzioni ammissibili (escluse automaticamente dalle medie di best_obj e gap)
     nessuna_feas = df_qpu[df_qpu["best_obj"].isna()]["id"].tolist()
