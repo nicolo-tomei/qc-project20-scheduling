@@ -4,7 +4,8 @@ import logging
 import os
 from datetime import datetime, timezone
 import numpy as np
-
+from bqm_builder import build_bqm, suggest_penalties, suggest_penalties_qpu
+ 
 try:
     import dwave.inspector
     HAS_INSPECTOR = True
@@ -14,7 +15,6 @@ except ImportError:
 from dwave.system import DWaveSampler, FixedEmbeddingComposite
 from dwave.embedding.chain_strength import uniform_torque_compensation
 
-from bqm_builder import build_bqm, suggest_penalties
 
 try:
     from validator import evaluate_sample
@@ -65,6 +65,7 @@ def build_run_label(
     num_reads: int,
     lam_override: tuple[float, float, float] | None,
     direct_replica: bool,
+    penalty_mode: str = "sa"
 ) -> str:
     """Genera una label univoca e leggibile sia per Leap sia per il nome file JSON."""
     parts = [inst_id, tag]
@@ -75,6 +76,8 @@ def build_run_label(
     if lam_override is not None:
         la, lu, lr = lam_override
         parts.append(f"l{format_num(la)}-{format_num(lu)}-{format_num(lr)}")
+    elif penalty_mode != "sa":
+        parts.append(penalty_mode)
     parts.append(f"cs{format_num(cs_prefactor)}")
     parts.append(f"at{int(annealing_time)}")
     parts.append(f"r{num_reads}")
@@ -172,6 +175,7 @@ def run_instance_on_qpu(
     tag: str,
     out_dir: str,
     exact_obj: float | None = None,
+    penalty_mode: str = "sa"
 ):
     """Costruisce il BQM, fissa l'embedding salvato, lancia la QPU e salva tutto su JSON."""
     inst_id = instance["id"]
@@ -180,8 +184,13 @@ def run_instance_on_qpu(
 
     if lam_override is not None:
         la, lu, lr = lam_override
+        eff_penalty_mode = "override"
+    elif penalty_mode == "qpu":
+        la, lu, lr = suggest_penalties_qpu(instance)
+        eff_penalty_mode = "qpu"
     else:
         la, lu, lr = suggest_penalties(instance)
+        eff_penalty_mode = "sa"
 
     bqm, bqm_meta = build_bqm(
         instance,
@@ -205,6 +214,7 @@ def run_instance_on_qpu(
         num_reads=num_reads,
         lam_override=lam_override,
         direct_replica=direct_replica,
+        penalty_mode=penalty_mode,
     )
 
     composite = FixedEmbeddingComposite(qpu_sampler, embedding)
@@ -235,6 +245,7 @@ def run_instance_on_qpu(
             "lam_util": lu,
             "lam_rep": lr,
             "direct_replica_penalty": direct_replica,
+            "penalty_mode": eff_penalty_mode
         },
         "bqm_meta": bqm_meta,
         "embedding_meta": {k: v for k, v in emb_data.items() if k != "embedding"},
@@ -290,7 +301,9 @@ def main():
     parser.add_argument("--tag", type=str, default="tuning", help="Etichetta esperimento (es. pilot, tuning, final)")
     parser.add_argument("--out-dir", type=str, default=None, help="Cartella di output (default: qpu_tuning o qpu_final)")
     parser.add_argument("--inspect", action="store_true", help="Apre il D-Wave Problem Inspector (solo con --instance)")
+    parser.add_argument("--penalty-mode", choices=["sa", "qpu"], default="sa", help="Regola moltiplicatori: 'sa' (default bqm_builder) o 'qpu' (bilanciata QPU)",)
     args = parser.parse_args()
+
 
     instances_map = load_instances()
     ortools_optima = load_ortools_optima()
@@ -324,6 +337,7 @@ def main():
                 tag=args.tag,
                 out_dir=out_dir,
                 exact_obj=ortools_optima.get(inst_id),
+                penalty_mode=args.penalty_mode,
             )
             total_qpu_us += payload["summary"]["qpu_access_time_us"] or 0
             print_run_report(payload, out_path)
